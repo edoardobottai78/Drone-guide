@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida Cinematica Drone — Avata 1 & Mini 3</title>
+<style>
+  :root {
+    --accent: #D85A30;
+    --accent-light: #FAECE7;
+    --accent-dark: #4A1B0C;
+    --nav-w: 220px;
+    --color-bg-primary: #ffffff;
+    --color-bg-secondary: #f5f5f3;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-border: rgba(0,0,0,0.12);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg-primary: #1c1c1a;
+      --color-bg-secondary: #252522;
+      --color-text-primary: #f0ede8;
+      --color-text-secondary: #a8a69f;
+      --color-text-tertiary: #6e6d69;
+      --color-border: rgba(255,255,255,0.1);
+      --accent-light: #3a1a0d;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); font-size: 15px; line-height: 1.7; color: var(--color-text-primary); background: var(--color-bg-primary); }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: var(--nav-w);
+    flex-shrink: 0;
+    background: var(--color-bg-secondary);
+    border-right: 0.5px solid var(--color-border);
+    padding: 1.25rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-brand { padding: 0 1rem 1rem; border-bottom: 0.5px solid var(--color-border); margin-bottom: 0.75rem; }
+  .sidebar-brand-title { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .sidebar-brand-sub { font-size: 11px; color: var(--color-text-tertiary); }
+  .sidebar-title { font-size: 10px; font-weight: 600; color: var(--color-text-tertiary); padding: 0 1rem 0.4rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.5rem; }
+  .nav-item {
+    display: block;
+    padding: 0.4rem 1rem;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: var(--color-text-primary); background: var(--color-bg-primary); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--color-bg-primary); font-weight: 500; }
+  .content { flex: 1; padding: 2rem 2.5rem; max-width: 860px; overflow-y: auto; height: 100vh; }
+  .section { display: none; }
+  .section.active { display: block; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 0.25rem; color: var(--color-text-primary); }
+  h2 { font-size: 17px; font-weight: 600; margin: 1.75rem 0 0.75rem; color: var(--color-text-primary); }
+  h3 { font-size: 15px; font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--color-text-primary); }
+  p { margin-bottom: 0.75rem; color: var(--color-text-primary); }
+  .subtitle { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-right: 4px; }
+  .tag-avata { background: #FAECE7; color: #993C1D; }
+  .tag-mini { background: #E6F1FB; color: #185FA5; }
+  .tag-both { background: #EAF3DE; color: #3B6D11; }
+  .card { background: var(--color-bg-primary); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .card-accent { border-left: 3px solid var(--accent); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1rem; }
+  .metric { background: var(--color-bg-secondary); border-radius: var(--radius-md); padding: 0.75rem 1rem; }
+  .metric-label { font-size: 12px; color: var(--color-text-tertiary); }
+  .metric-value { font-size: 20px; font-weight: 600; color: var(--color-text-primary); }
+  .step { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .step-text { font-size: 14px; color: var(--color-text-primary); }
+  ul { padding-left: 1.2rem; margin-bottom: 0.75rem; }
+  li { margin-bottom: 0.35rem; font-size: 14px; color: var(--color-text-primary); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 10px; border-radius: 4px; font-weight: 600; margin-bottom: 0.5rem; }
+  .badge-warn { background: #FAEEDA; color: #854F0B; }
+  .badge-info { background: #E6F1FB; color: #185FA5; }
+  .badge-ok { background: #EAF3DE; color: #3B6D11; }
+  .shot-card { border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); margin-bottom: 1.25rem; overflow: hidden; }
+  .shot-header { padding: 0.75rem 1.25rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; background: var(--color-bg-secondary); user-select: none; }
+  .shot-header:hover { background: var(--color-bg-primary); }
+  .shot-body { display: none; padding: 1rem 1.25rem; border-top: 0.5px solid var(--color-border); background: var(--color-bg-primary); }
+  .shot-body.open { display: block; }
+  .shot-num { font-size: 11px; color: var(--color-text-tertiary); font-weight: 600; margin-right: 8px; }
+  .shot-title { font-weight: 600; font-size: 15px; color: var(--color-text-primary); }
+  .chevron { font-size: 12px; color: var(--color-text-tertiary); transition: transform 0.2s; display: inline-block; }
+  .chevron.open { transform: rotate(180deg); }
+  .settings-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 1rem; }
+  .settings-table th { text-align: left; font-weight: 600; padding: 6px 10px; background: var(--color-bg-secondary); font-size: 12px; color: var(--color-text-secondary); }
+  .settings-table td { padding: 6px 10px; border-top: 0.5px solid var(--color-border); color: var(--color-text-primary); }
+  .highlight { background: #FAEEDA; border-radius: 3px; padding: 0 4px; color: #633806; font-size: 13px; font-weight: 600; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border); margin: 1.5rem 0; }
+  .joystick-box { background: var(--color-bg-secondary); border-radius: var(--radius-md); padding: 0.75rem 1rem; font-size: 13px; font-family: var(--font-mono); color: var(--color-text-secondary); margin: 0.5rem 0; }
+  .ytlink { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #185FA5; text-decoration: none; padding: 4px 10px; border: 0.5px solid #B5D4F4; border-radius: 4px; margin-top: 4px; }
+  .ytlink:hover { background: #E6F1FB; }
+  .tip-box { background: var(--accent-light); border-left: 3px solid var(--accent); padding: 0.75rem 1rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: 13px; margin: 0.75rem 0; color: #712B13; }
+  .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.75rem 0; }
+  .compare-cell { background: var(--color-bg-secondary); border-radius: var(--radius-md); padding: 0.75rem 1rem; font-size: 13px; color: var(--color-text-primary); }
+  .compare-cell h4 { font-size: 12px; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text-secondary); }
+  .tab-btn { padding: 6px 16px; font-size: 13px; border: 0.5px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-secondary); color: var(--color-text-secondary); cursor: pointer; margin-right: 8px; }
+  .tab-btn:hover { background: var(--color-bg-primary); color: var(--color-text-primary); }
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-title">Drone Cinematics</div>
+    <div class="sidebar-brand-sub">Avata 1 · Mini 3</div>
+  </div>
+  <div class="sidebar-title">Sezioni</div>
+  <a class="nav-item active" onclick="show('s1',this)">1. Fondamenti cinematici</a>
+  <a class="nav-item" onclick="show('s2',this)">2. Avata 1 vs Mini 3</a>
+  <a class="nav-item" onclick="show('s3',this)">3. Le 10 riprese</a>
+  <a class="nav-item" onclick="show('s4',this)">4. Monumenti & chiese</a>
+  <a class="nav-item" onclick="show('s5',this)">5. Workflow professionale</a>
+  <a class="nav-item" onclick="show('s6',this)">6. Editing su Mac</a>
+</nav>
+
+<main class="content">
+
+<!-- SEZIONE 1 -->
+<div class="section active" id="s1">
+  <h1>Fondamenti delle riprese cinematiche</h1>
+  <p class="subtitle">Principi tecnici e creativi per uscire dall'amatoriale</p>
+
+  <h2>Differenza tra amatoriale e cinematico</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-warn">Amatoriale</div>
+      <ul>
+        <li>Movimenti rapidi e bruschi</li>
+        <li>Shutter troppo veloce → immagine "stroboscopica"</li>
+        <li>Vola alto per sembrare "epico"</li>
+        <li>Un solo tipo di ripresa per tutto</li>
+        <li>Nessuna pianificazione storytelling</li>
+        <li>ISO alta → rumore digitale</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="badge badge-ok">Cinematico</div>
+      <ul>
+        <li>Movimenti lenti, deliberati, controllati</li>
+        <li>Motion blur naturale (regola 180°)</li>
+        <li>Varia quota, angolo, distanza</li>
+        <li>Shot list pianificata prima del volo</li>
+        <li>Ogni ripresa racconta qualcosa</li>
+        <li>ISO bassa + ND filter</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>I principi del movimento cinematico</h2>
+  <div class="card card-accent">
+    <h3>1. Storytelling visivo</h3>
+    <p style="font-size:14px">Ogni ripresa deve avere un inizio, un punto di tensione e una risoluzione. Un <em>reveal</em> costruisce suspense. Un <em>orbit</em> mostra scala. Un <em>fly-through</em> immerge. Non filmare a caso: decidi cosa vuoi comunicare prima di armare i motori.</p>
+  </div>
+  <div class="card card-accent">
+    <h3>2. Composizione: regola dei terzi</h3>
+    <p style="font-size:14px">Posiziona il soggetto principale su una delle linee di intersezione della griglia 3×3. Per chiese e monumenti: il campanile su un asse verticale, l'orizzonte sul terzo inferiore (non al centro).</p>
+  </div>
+  <div class="card card-accent">
+    <h3>3. Foreground, midground, background</h3>
+    <p style="font-size:14px">Un piano inclinato su 3 livelli di profondità vale più di qualsiasi altitude-shot piatto. Usa alberi, mura, tetti come primo piano in movimento (effetto parallasse).</p>
+  </div>
+
+  <hr class="divider">
+  <h2>Impostazioni tecniche fondamentali</h2>
+  <table class="settings-table">
+    <tr><th>Parametro</th><th>Impostazione</th><th>Perché</th></tr>
+    <tr><td>Risoluzione</td><td><span class="highlight">4K</span></td><td>Flessibilità in post, crop, stabilizzazione</td></tr>
+    <tr><td>Frame rate</td><td><span class="highlight">24fps</span> (look film) / 60fps (slow-mo)</td><td>24fps = cinematico naturale. 60fps → puoi fare 2.5x slow-mo in post</td></tr>
+    <tr><td>Shutter speed</td><td><span class="highlight">Regola 180°: fps × 2</span></td><td>24fps → 1/50s · 30fps → 1/60s · 60fps → 1/120s</td></tr>
+    <tr><td>ISO</td><td><span class="highlight">100–200</span> (outdoor)</td><td>Minimo rumore digitale</td></tr>
+    <tr><td>White balance</td><td><span class="highlight">Manuale fisso</span> (Kelvin)</td><td>Evita flicker tra clip in editing</td></tr>
+    <tr><td>Profilo colore</td><td><span class="highlight">D-Log M / D-Cinelike</span></td><td>Più informazione per il grading in post</td></tr>
+    <tr><td>ND Filter</td><td><span class="highlight">ND16</span> (sole) / <span class="highlight">ND8</span> (nuvoloso)</td><td>Mantiene shutter basso rispettando la regola 180°</td></tr>
+    <tr><td>Modalità volo</td><td><span class="highlight">Cine Mode</span></td><td>Riduce la reattività degli stick → movimenti più fluidi</td></tr>
+  </table>
+
+  <div class="tip-box">
+    <strong>Pro tip ND filter:</strong> In pieno sole con 24fps e 1/50s, senza filtro sei costretto ad alzare l'apertura o l'ISO → immagine scadente. L'ND16 ti permette di tenere esposizione corretta con la shutter cinematica. Per il Mini 3 usa il kit ND PolarPro o DJI originale.
+  </div>
+
+  <h2>Gimbal: impostazioni per riprese fluide</h2>
+  <div class="grid3">
+    <div class="metric"><div class="metric-label">Gimbal Smoothness</div><div class="metric-value">20–25</div></div>
+    <div class="metric"><div class="metric-label">EXP (expo curve)</div><div class="metric-value">Bassa</div></div>
+    <div class="metric"><div class="metric-label">Velocità max</div><div class="metric-value">5–15 km/h</div></div>
+  </div>
+  <p style="font-size:13px;color:var(--color-text-tertiary)">Fonti: Documentary Film Academy · DroneHundred · AAI-Drones · TravellingWeasels</p>
+</div>
+
+<!-- SEZIONE 2 -->
+<div class="section" id="s2">
+  <h1>DJI Avata 1 vs DJI Mini 3</h1>
+  <p class="subtitle">Quando usare quale — confronto operativo per filmmaker</p>
+
+  <div class="grid2">
+    <div class="card" style="border-top: 3px solid #D85A30;">
+      <div class="badge" style="background:#FAECE7;color:#993C1D;">DJI Avata 1 — FPV Cinewhoop</div>
+      <ul>
+        <li>Sensore: 1/1.7" CMOS, 4K/60fps</li>
+        <li>FOV: 155° ultra-wide</li>
+        <li>Peso: 410g (con batteria)</li>
+        <li>Protezioni eliche: sì (ducted)</li>
+        <li>Autonomia: ~18 min</li>
+        <li>Stabilizzazione: RockSteady + HorizonSteady</li>
+        <li>Controllo: Motion Controller + Goggles 2</li>
+        <li>Ostacoli: sensori anteriori/posteriori</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 3px solid #185FA5;">
+      <div class="badge badge-info">DJI Mini 3 — Stabilizzato</div>
+      <ul>
+        <li>Sensore: 1/1.3" CMOS, 4K/60fps</li>
+        <li>FOV: 82.1° wide standard</li>
+        <li>Peso: 249g (no registrazione in EU)</li>
+        <li>Protezioni eliche: no (open props)</li>
+        <li>Autonomia: ~38 min (batteria standard)</li>
+        <li>Stabilizzazione: gimbal 3 assi meccanico</li>
+        <li>Controllo: RC-N1 o RC con schermo</li>
+        <li>Ostacoli: sensori omnidirezionali (Mini 3 Pro)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Quando usare l'Avata 1</h2>
+  <div class="card card-accent">
+    <ul>
+      <li><strong>Fly-through</strong> di archi, portali, navate, corridoi stretti</li>
+      <li>Riprese <strong>dinamiche e immersive</strong> vicino a superfici (rasoterra, rasomuro)</li>
+      <li>Movimenti FPV acrobatici: dive, roll, banking turn</li>
+      <li>Ambienti indoor (con prop guard): interni di chiese, palazzi storici</li>
+      <li>Quando vuoi un look "immersivo" e non stabilizzato</li>
+      <li>Riprese ravvicinate a bassa velocità con prospettiva ultra-wide</li>
+    </ul>
+    <div class="badge badge-warn">Limite: no GPS preciso indoor — affidarsi ai VPS. Non adatto in vento forte.</div>
+  </div>
+
+  <h2>Quando usare il Mini 3</h2>
+  <div class="card card-accent">
+    <ul>
+      <li>Riprese <strong>stabili da quota</strong>: panoramiche, orbit, reveal su paesaggi</li>
+      <li>Situazioni con <strong>vento</strong> (migliore stabilità)</li>
+      <li>Golden hour: colori accurati grazie al sensore più grande</li>
+      <li>Riprese in aree con persone (meno pericoloso, silenzioso)</li>
+      <li>Travelling shot lunghi su città o campagne</li>
+      <li>Quando hai bisogno di <strong>autonomia</strong> (38 min vs 18)</li>
+      <li>Shooting notturno o in bassa luce (sensore superiore)</li>
+    </ul>
+    <div class="badge badge-ok">Vantaggio EU: sotto 249g → categoria A1, meno restrizioni normative</div>
+  </div>
+
+  <h2>Matrice decisionale rapida</h2>
+  <table class="settings-table">
+    <tr><th>Situazione</th><th>Scegli</th></tr>
+    <tr><td>Fly-through portale di una chiesa</td><td><span class="tag tag-avata">Avata</span></td></tr>
+    <tr><td>Orbit lento sul campanile al tramonto</td><td><span class="tag tag-mini">Mini 3</span></td></tr>
+    <tr><td>Reveal panoramico su città storica</td><td><span class="tag tag-mini">Mini 3</span></td></tr>
+    <tr><td>Ripresa rasoterra lungo una navata</td><td><span class="tag tag-avata">Avata</span></td></tr>
+    <tr><td>Top-down su piazza con geometrie</td><td><span class="tag tag-mini">Mini 3</span></td></tr>
+    <tr><td>Banking turn intorno a un campanile</td><td><span class="tag tag-avata">Avata</span></td></tr>
+    <tr><td>Shot list variegata da 30+ min</td><td><span class="tag tag-mini">Mini 3</span></td></tr>
+    <tr><td>Indoor / semi-indoor (archi, logge)</td><td><span class="tag tag-avata">Avata</span></td></tr>
+  </table>
+
+  <div class="tip-box">
+    <strong>Workflow professionale consigliato:</strong> porta entrambi. Inizia con il Mini 3 per orbit e reveal (autonomia alta), poi switcha sull'Avata per i fly-through e le riprese dinamiche. Risparmia le batterie Avata per i momenti chiave.
+  </div>
+</div>
+
+<!-- SEZIONE 3 -->
+<div class="section" id="s3">
+  <h1>Le 10 riprese cinematiche</h1>
+  <p class="subtitle">Tecniche professionali con guida step-by-step ai controlli</p>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">01</span><span class="shot-title">Reveal — La grande rivelazione</span> <span class="tag tag-mini">Mini 3</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> apertura di un video, presentazione di una chiesa, montagna, città storica</p>
+      <p><strong>Effetto emotivo:</strong> suspense → meraviglia. Il soggetto viene "svelato" progressivamente</p>
+      <h3>Esecuzione (Mini 3):</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Posiziona il drone BASSO dietro un muro, collina o tetto — il soggetto deve essere nascosto</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Gimbal inclinato verso il basso (−45°/−60°)</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Stick sinistro: salita lenta e costante (throttle up)</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Contemporaneamente: gimbal tilt up lentamente mentre sali</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Fine: il soggetto è completamente in frame con orizzonte visibile</div></div>
+      <div class="joystick-box">L-stick: ↑ salita / R-stick: neutro / Gimbal: tilt up progressivo</div>
+      <p><strong>Errori comuni:</strong> salire troppo in fretta, gimbal che si muove a scatti, non pianificare il punto di partenza nascosto</p>
+      <div class="compare-row">
+        <div class="compare-cell"><h4>Mini 3</h4>Usa Cine Mode, velocità 3-5 km/h, gimbal smoothness 25</div>
+        <div class="compare-cell"><h4>Avata 1</h4>Versione più drammatica: sali veloce e inclina il corpo del drone per effetto dinamico. Rischio: video più agitato</div>
+      </div>
+      <a class="ytlink" href="https://www.youtube.com/results?search_query=drone+reveal+shot+tutorial+cinematic" target="_blank">▶ Tutorial su YouTube</a>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">02</span><span class="shot-title">Orbit — Il giro del monumento</span> <span class="tag tag-mini">Mini 3</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> chiese, torri, monumenti isolati, alberi monumentali</p>
+      <p><strong>Effetto emotivo:</strong> scala e grandiosità. Il soggetto diventa "eroe" della scena</p>
+      <h3>Esecuzione (Mini 3):</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Attiva la modalità POI (Point of Interest) oppure vola manuale</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Manuale: L-stick yaw sinistra/destra + R-stick roll nella direzione opposta</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Mantieni il soggetto sempre centrato regolando il gimbal pan</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Velocità: molto lenta (3-8 km/h) — più lento = più cinematico</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Variante ascendente: aggiungi throttle up graduale mentre orbiti</div></div>
+      <div class="joystick-box">L-stick: yaw SX | R-stick: roll DX (opposto alla direzione di yaw) + piccolo throttle up</div>
+      <p><strong>Errori comuni:</strong> raggio non costante (orbita ovale invece che circolare), velocità non uniforme, soggetto che esce dal frame</p>
+      <div class="compare-row">
+        <div class="compare-cell"><h4>Mini 3</h4>POI automatico per orbite perfette. Per varianti creative usa il manuale</div>
+        <div class="compare-cell"><h4>Avata 1</h4>Orbita più dinamica con leggero banking del corpo drone → look FPV cinematico</div>
+      </div>
+      <a class="ytlink" href="https://www.youtube.com/results?search_query=drone+orbit+shot+cinematic+tutorial" target="_blank">▶ Tutorial su YouTube</a>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">03</span><span class="shot-title">Fly-Through — Passaggio cinematico</span> <span class="tag tag-avata">Avata 1</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> archi gotici, portali di chiese, gallerie, porte storiche, campate di ponti</p>
+      <p><strong>Effetto emotivo:</strong> immersione totale. Il viewer "entra" fisicamente nel luogo</p>
+      <h3>Esecuzione (Avata 1):</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Allinea il drone perfettamente con il centro dell'apertura dall'esterno</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Prova a bassa velocità prima: verifica lo spazio (le eliche dell'Avata sono protette)</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Avvicinati lentamente: R-stick avanti a velocità costante, niente yaw</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Passa attraverso: mantieni linea retta, regola solo il throttle per quota</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Uscita: rallenta gradualmente, non fermarti di botto</div></div>
+      <div class="joystick-box">R-stick: ↑ avanti costante | L-stick: micro-aggiustamenti quota | niente yaw durante il passaggio</div>
+      <p><strong>Errori comuni:</strong> velocità non uniforme, yaw correttivo durante il passaggio, altezza sbagliata</p>
+      <div class="tip-box">Con il Mini 3 questo shot è possibile solo in aperture larghissime. L'Avata (con prop guard) è l'unica scelta per aperture strette.</div>
+      <a class="ytlink" href="https://www.youtube.com/results?search_query=FPV+drone+fly+through+church+arch+cinematic" target="_blank">▶ Tutorial su YouTube</a>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">04</span><span class="shot-title">Dronie (Pull-Back Reveal)</span> <span class="tag tag-mini">Mini 3</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> soggetto che emerge nel contesto del paesaggio — città, montagne, costa</p>
+      <p><strong>Effetto emotivo:</strong> scala epica. Dal dettaglio al grand'angolo totale</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Parti vicino e basso al soggetto (5-10m), gimbal su di esso</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">R-stick: indietro (pull back) + L-stick: salita (throttle up)</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Velocità molto lenta e costante — non accelerare mai</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Il soggetto rimane al centro mentre il paesaggio si allarga intorno a lui</div></div>
+      <div class="joystick-box">R-stick: ↓ indietro | L-stick: ↑ throttle up | Gimbal: lieve tilt up per mantenere soggetto in frame</div>
+      <p><strong>Errori comuni:</strong> andare indietro senza salire → il soggetto esce subito dal frame</p>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">05</span><span class="shot-title">Top-Down (God's Eye)</span> <span class="tag tag-mini">Mini 3</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> piazze con geometrie, rosoni visti dall'alto, labirinti urbani, campagna</p>
+      <p><strong>Effetto emotivo:</strong> onniscienza, astrazione geometrica, distacco narrativo</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Gimbal a −90° (dritto verso il basso)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Sali lentamente con L-stick — il soggetto si rimpicciolisce</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Variante: rotazione lenta con L-stick yaw mentre sali</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Oppure: discesa lenta verso un soggetto a terra (rosone, aiuola, geometria)</div></div>
+      <div class="joystick-box">L-stick: ↑ throttle | Gimbal: −90° fisso | Optional: L-stick yaw lento</div>
+      <p><strong>Errori comuni:</strong> gimbal non perfettamente verticale (si vede il body del drone), movimenti troppo veloci</p>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">06</span><span class="shot-title">Parallax — L'effetto di profondità</span> <span class="tag tag-both">Entrambi</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> paesaggi con primo piano (alberi, muri, archi), strade allineate</p>
+      <p><strong>Effetto emotivo:</strong> senso 3D, immersione, velocità percepita</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Vola lateralmente vicino a elementi in primo piano (alberi, mura)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">R-stick: laterale (roll) a velocità costante</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Camera fissa sul soggetto in background: il primo piano scorre veloce, il background lento</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Mantieni la direzione rigorosamente dritta — no yaw, no throttle</div></div>
+      <div class="joystick-box">R-stick: ← roll laterale | tutto il resto: neutro</div>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">07</span><span class="shot-title">Corkscrew (Spirale)</span> <span class="tag tag-avata">Avata 1</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> campanili, torri, colonne architettoniche, alberi alti</p>
+      <p><strong>Effetto emotivo:</strong> energia, dinamismo tridimensionale</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Inizia in basso attorno al soggetto in orbita</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Combina: L-stick yaw + R-stick roll (orbita) + L-stick throttle up simultanei</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Il drone sale "avvitandosi" intorno al soggetto</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Variante inversa: inizia in alto e scendi a spirale</div></div>
+      <div class="joystick-box">L-stick: yaw + throttle up | R-stick: roll nella direzione opposta al yaw</div>
+      <p><strong>Errori comuni:</strong> velocità non uniforme tra i tre assi, raggio che cambia durante la spirale</p>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">08</span><span class="shot-title">Low & Fast (Rasoterra)</span> <span class="tag tag-avata">Avata 1</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> strade lastricate, campi, corridoi, navate (con prop guard)</p>
+      <p><strong>Effetto emotivo:</strong> velocità, urgenza, immersione cinematografica FPV</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Quota: 0.5–1.5m dal suolo — solo con Avata (prop guard protette)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Modalità Normal o Sport (a seconda della velocità desiderata)</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Avanza con R-stick e micro-aggiustamenti di quota con L-stick</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">La camera ultra-wide dell'Avata esagera la velocità percepita</div></div>
+      <div class="joystick-box">R-stick: ↑ avanti | L-stick: micro-aggiustamenti quota | velocità 10-20 km/h</div>
+      <div class="tip-box">In post: applica una leggera stabilizzazione (RockSteady già integrata) e speed ramp in accelerazione all'inizio</div>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">09</span><span class="shot-title">Tracking Shot — Inseguimento</span> <span class="tag tag-mini">Mini 3</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> persona che cammina verso una chiesa, processioni, auto su strade panoramiche</p>
+      <p><strong>Effetto emotivo:</strong> continuità narrativa, viaggio, movimento umano nel paesaggio</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Usa la modalità ActiveTrack del Mini 3 oppure vola manuale</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Mantieni distanza costante dal soggetto (5-20m)</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Variante follow: dietro al soggetto, leggermente in alto</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Variante lead: di fronte al soggetto, retrocedi mentre lui avanza</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Variante laterale: parallelo al soggetto (roll laterale)</div></div>
+      <div class="joystick-box">Follow: R-stick ↑ avanti alla velocità del soggetto | Lead: R-stick ↓ indietro</div>
+    </div>
+  </div>
+
+  <div class="shot-card">
+    <div class="shot-header" onclick="toggleShot(this)">
+      <div><span class="shot-num">10</span><span class="shot-title">Tilt-Up Reveal (Sunrise/Sunset)</span> <span class="tag tag-mini">Mini 3</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="shot-body">
+      <p><strong>Quando usarla:</strong> alba/tramonto su monumenti, golden hour su skyline urbano</p>
+      <p><strong>Effetto emotivo:</strong> maestosità temporale, passaggio del tempo, grandiosità</p>
+      <h3>Esecuzione:</h3>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Posiziona il drone basso con gimbal verso il basso/orizzonte</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Vola avanti lentamente verso il soggetto (R-stick avanti)</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Contemporaneamente: gimbal tilt up verso il cielo/sole</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Fine: il sole/cielo occupa metà del frame, il monumento in silhouette</div></div>
+      <div class="joystick-box">R-stick: ↑ avanti lento | Gimbal: tilt up graduale | L-stick: leggero throttle up</div>
+      <div class="tip-box">Golden hour = 30-45 min dopo l'alba o prima del tramonto. La luce radente crea ombre lunghissime e texture straordinarie su ogni superficie architettonica.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEZIONE 4 -->
+<div class="section" id="s4">
+  <h1>Tecniche avanzate: monumenti & chiese</h1>
+  <p class="subtitle">Specializzazione per architettura storica italiana</p>
+
+  <h2>Fly-through interni/esterni con l'Avata</h2>
+  <div class="card card-accent">
+    <h3>Regole fondamentali per spazi sacri</h3>
+    <ul>
+      <li>Chiedi sempre permesso alla curia o all'ente gestore — in Italia la maggior parte delle chiese lo richiedono</li>
+      <li>Vola solo quando non ci sono fedeli/visitatori (orari mattutini)</li>
+      <li>L'Avata con prop guard è l'unico drone sicuro per ambienti indoor</li>
+      <li>Pianifica il percorso a terra prima di volare</li>
+      <li>Usa la modalità Normal a bassa velocità, mai Sport in indoor</li>
+    </ul>
+  </div>
+
+  <h2>Reveal architettonico — tecnica professionale</h2>
+  <div class="card">
+    <p style="font-size:14px">Per chiese con facciata imponente: usa il <strong>reverse reveal</strong>. Posiziona il drone dietro la chiesa (abside), vola avanti + sali. La chiesa viene "scansionata" da coda a facciata, rivelando la sequenza architettonica.</p>
+    <p style="font-size:14px">Per campanili: usa il <strong>corkscrew ascendente</strong>. Parti dal livello della piazza, spirale verso l'alto fino alla sommità della torre. Chiudi con un pull-back che rivela il centro storico.</p>
+  </div>
+
+  <h2>Riprese verticali per campanili e torri</h2>
+  <div class="step"><div class="step-num">1</div><div class="step-text">Parti con il drone allineato alla base della torre</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-text">Gimbal in posizione neutra (0°), framing laterale della torre</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-text">Salita verticale pura: solo throttle up, niente altro movimento</div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-text">La torre "scorre" nel frame: dà senso di altezza e grandiosità</div></div>
+  <div class="step"><div class="step-num">5</div><div class="step-text">Chiudi con una panoramica a rivelare la città</div></div>
+
+  <h2>Uso della luce: golden hour e blue hour</h2>
+  <table class="settings-table">
+    <tr><th>Momento</th><th>Caratteristiche</th><th>ND consigliato</th><th>Soggetto ideale</th></tr>
+    <tr><td>Golden hour (alba)</td><td>Luce radente, ombre lunghe, toni arancio-oro</td><td>ND4–ND8</td><td>Facciate, piazze, sculture</td></tr>
+    <tr><td>Golden hour (tramonto)</td><td>Come alba ma luce più calda</td><td>ND8–ND16</td><td>Skyline, paesaggi, siluette</td></tr>
+    <tr><td>Blue hour</td><td>20 min dopo tramonto. Cielo blu profondo, luci accese</td><td>ND2–ND4</td><td>Chiese illuminate, piazze, ponti</td></tr>
+    <tr><td>Mezzogiorno (estate)</td><td>Luce dura, ombre nette</td><td>ND32–ND64</td><td>Geometrie top-down, texture</td></tr>
+    <tr><td>Cielo nuvoloso</td><td>Luce diffusa, colori neutri</td><td>ND8</td><td>Tutto — nessuna ombra dura</td></tr>
+  </table>
+
+  <div class="tip-box">
+    <strong>Pro tip Italia:</strong> Le basiliche romaniche e gotiche del Nord Italia (Duomo di Milano, Sant'Ambrogio, San Zeno a Verona) hanno superfici in pietra che "esplodono" con la luce a 15-20° di incidenza (golden hour). Pianifica sempre con l'app SunCalc per prevedere direzione e altezza del sole.
+  </div>
+</div>
+
+<!-- SEZIONE 5 -->
+<div class="section" id="s5">
+  <h1>Workflow di ripresa professionale</h1>
+  <p class="subtitle">Dal sopralluogo al montaggio — sistema da set vero</p>
+
+  <h2>Fase 1: Scouting e pianificazione (48-72h prima)</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Google Earth Pro:</strong> analizza il sito in 3D, trova angoli nascosti, pianifica quote</li>
+      <li><strong>SunCalc.org:</strong> calcola posizione del sole per l'orario del shooting</li>
+      <li><strong>DroneKeeper / D-Flight (Italia):</strong> verifica zone volo, altezze massime consentite</li>
+      <li><strong>UAV Forecast:</strong> vento, visibilità, condizioni meteo previste</li>
+      <li>Verifica permessi: comuni, soprintendenza, proprietari privati</li>
+    </ul>
+  </div>
+
+  <h2>Shot list tipo per una chiesa</h2>
+  <table class="settings-table">
+    <tr><th>#</th><th>Ripresa</th><th>Drone</th><th>Durata clip</th><th>Momento</th></tr>
+    <tr><td>1</td><td>Establishing — pull-back alto sulla chiesa nel contesto</td><td>Mini 3</td><td>8-12s</td><td>Golden hour</td></tr>
+    <tr><td>2</td><td>Reveal — emerge dalla piazza</td><td>Mini 3</td><td>6-8s</td><td>Golden hour</td></tr>
+    <tr><td>3</td><td>Orbit lento sulla facciata</td><td>Mini 3</td><td>10-15s</td><td>Golden hour</td></tr>
+    <tr><td>4</td><td>Top-down sul rosone / piazza</td><td>Mini 3</td><td>6-8s</td><td>Qualsiasi</td></tr>
+    <tr><td>5</td><td>Fly-through del portale principale</td><td>Avata</td><td>4-6s</td><td>Mattina</td></tr>
+    <tr><td>6</td><td>Corkscrew sul campanile</td><td>Avata/Mini 3</td><td>8-10s</td><td>Golden hour</td></tr>
+    <tr><td>7</td><td>Low & fast sulla navata interna</td><td>Avata</td><td>5-8s</td><td>Mattina</td></tr>
+    <tr><td>8</td><td>Tilt-up reveal con sole</td><td>Mini 3</td><td>6-8s</td><td>Alba</td></tr>
+    <tr><td>9</td><td>Parallax laterale su abside</td><td>Mini 3</td><td>6-8s</td><td>Pomeriggio</td></tr>
+    <tr><td>10</td><td>Chiusura: pull-back alto fino a visione panoramica</td><td>Mini 3</td><td>10-15s</td><td>Blue hour</td></tr>
+  </table>
+
+  <h2>Pensare già al montaggio mentre si vola</h2>
+  <div class="card card-accent">
+    <ul>
+      <li><strong>Filma con in/out handle:</strong> inizia a registrare 2-3 secondi prima del movimento, fermati 2-3 sec dopo</li>
+      <li><strong>Ripeti ogni ripresa 2-3 volte</strong> — la seconda è sempre migliore della prima</li>
+      <li><strong>Varia il ritmo:</strong> alterna shot lenti (orbit, reveal) a shot dinamici (fly-through, low & fast)</li>
+      <li><strong>Shot connettivi:</strong> filma transizioni naturali (uccelli in volo, rami, dettagli architettonici)</li>
+      <li><strong>Non buttare nulla sul campo:</strong> spesso i "fallimenti" sono ottimi B-roll</li>
+    </ul>
+  </div>
+
+  <h2>Gestione batterie in campo</h2>
+  <div class="grid3">
+    <div class="metric"><div class="metric-label">Avata — autonomia</div><div class="metric-value">~18 min</div></div>
+    <div class="metric"><div class="metric-label">Mini 3 — autonomia</div><div class="metric-value">~38 min</div></div>
+    <div class="metric"><div class="metric-label">Buffer sicurezza</div><div class="metric-value">20–25%</div></div>
+  </div>
+  <p style="font-size:13px;color:var(--color-text-tertiary)">Porta sempre 2-3 batterie per drone. Non volare mai sotto il 20%. In inverno: riduzione autonomia del 30–50% sotto i 0°C.</p>
+</div>
+
+<!-- SEZIONE 6 -->
+<div class="section" id="s6">
+  <h1>Tutorial editing su Mac</h1>
+  <p class="subtitle">iMovie (gratuito) e Adobe (hai CC con Lightroom, Photoshop, Express)</p>
+
+  <div class="grid2" style="margin-bottom:1.5rem">
+    <div class="card" style="border-top: 3px solid #3B6D11; cursor:pointer;" onclick="showTab('imovie')">
+      <div class="badge badge-ok">iMovie — Gratuito</div>
+      <p style="font-size:13px">Ideale per: primo montaggio, cut rapido, export social. Semplice, immediato.</p>
+    </div>
+    <div class="card" style="border-top: 3px solid #185FA5; cursor:pointer;" onclick="showTab('adobe')">
+      <div class="badge badge-info">Adobe (con CC)</div>
+      <p style="font-size:13px">Hai Lightroom, Photoshop, Adobe Express. Per video avanzato: DaVinci Resolve (gratuito, raccomandato).</p>
+    </div>
+  </div>
+
+  <div id="tab-imovie">
+    <h2>Workflow iMovie — step by step</h2>
+    <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Import:</strong> File → Import Media → seleziona le clip dalla scheda SD. iMovie accetta H.264, H.265, MOV.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Organizza:</strong> trascina le clip nella timeline in ordine narrativo (establishing → reveal → orbit → fly-through → chiusura)</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Taglia:</strong> usa il cursore per selezionare le parti migliori. Tasto R = selezione range. Delete = taglia. Mira a 4-8 sec per clip cinematica.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Slow motion:</strong> click sulla clip → tasto Velocità (icona orologio) → 50% o 25%. Usa clip girate a 60fps per slow-mo fluido.</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-text"><strong>Transizioni:</strong> trascina una transizione tra clip. Per look cinematico: usa "Dissolve" o nessuna (taglio diretto). Evita le transizioni elaborate.</div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-text"><strong>Color correction:</strong> click clip → Correzione Colore. Regola: Esposizione, Saturazione (−10/−20 per look cinematico), Contrasto (+10), Bilanciamento bianco.</div></div>
+    <div class="step"><div class="step-num">7</div><div class="step-text"><strong>Musica:</strong> trascina un file audio sulla timeline. Abbassa il volume al 20-30%. Sfuma all'inizio e alla fine.</div></div>
+    <div class="step"><div class="step-num">8</div><div class="step-text"><strong>Export:</strong> File → Condividi → File. Impostazioni: 4K / Qualità alta / HEVC (H.265). Per YouTube: scegli HEVC 4K.</div></div>
+    <div class="tip-box">iMovie non ha LUT. Per il color grading avanzato con look cinematico (teal-orange), passa a DaVinci Resolve Free.</div>
+  </div>
+
+  <div id="tab-adobe" style="display:none">
+    <h2>Adobe Creative Cloud — situazione reale</h2>
+    <div class="card" style="border-left: 3px solid #D85A30; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; margin-bottom:1rem">
+      <strong>Con Lightroom, Photoshop e Adobe Express non hai Premiere Pro né After Effects.</strong> Ecco cosa è possibile fare:
+    </div>
+
+    <h3>Adobe Express (incluso nel tuo piano)</h3>
+    <div class="step"><div class="step-num">1</div><div class="step-text">Apri Adobe Express → "Crea video"</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Carica le clip: supporta MP4, MOV, max 4K</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Taglia le clip sulla timeline semplificata</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">Aggiungi transizioni, titoli, musica dalla libreria integrata</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-text">Color: regolazioni base. No LUT. Adatto per social (Instagram, YouTube Shorts)</div></div>
+    <div class="badge badge-warn">Limite: nessun LUT cinematico, nessun slow-motion avanzato, nessun color grading professionale</div>
+
+    <h3 style="margin-top:1.5rem">Lightroom — per le foto del drone</h3>
+    <div class="step"><div class="step-num">1</div><div class="step-text">Import foto RAW (DNG) dal Mini 3</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Usa Profili → Cinematico per un look simile ai LUT video</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Aggiusta: Esposizione, Bianchi, HSL (riduce giallo, potenzia blu cielo)</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">Export JPEG 4:2:2 per condivisione, TIFF per stampa</div></div>
+
+    <h3 style="margin-top:1.5rem">Raccomandazione: aggiungi DaVinci Resolve (GRATUITO)</h3>
+    <div class="card card-accent">
+      <p style="font-size:14px">Per il video cinematico professionale con LUT, color grading avanzato, slow-motion con frame interpolation e stabilizzazione — <strong>DaVinci Resolve Free</strong> è la scelta corretta su Mac. È gratuito, professionale, usato in Hollywood.</p>
+      <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Import:</strong> Media Pool → trascina clip. Supporta tutti i formati DJI.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Cut page:</strong> montaggio rapido con timeline semplificata</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Color page:</strong> applica LUT cinematici (teal-orange, film look). Usa nodes per grading preciso.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Slow motion:</strong> Clip Properties → Retime → Optical Flow per interpolazione fluida a 60fps</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text"><strong>Stabilizzazione:</strong> Inspector → Stabilization → Smooth per oscillazioni residue</div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-text"><strong>Export:</strong> Deliver page → YouTube 4K / H.265 / Data Rate 80 Mbps</div></div>
+      <div class="tip-box">LUT gratuiti consigliati: Film Riot, Ground Control (Cinematic LUT Pack). Carica in DaVinci: Color → LUTs → Open LUT Folder</div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.5rem">
+    <button class="tab-btn" onclick="showTab('imovie')">iMovie</button>
+    <button class="tab-btn" onclick="showTab('adobe')">Adobe / DaVinci</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+}
+function toggleShot(header) {
+  const body = header.nextElementSibling;
+  const ch = header.querySelector('.chevron');
+  body.classList.toggle('open');
+  ch.classList.toggle('open');
+}
+function showTab(tab) {
+  document.getElementById('tab-imovie').style.display = tab === 'imovie' ? 'block' : 'none';
+  document.getElementById('tab-adobe').style.display = tab === 'adobe' ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
